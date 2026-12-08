@@ -6,15 +6,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SIGMA Care - Monitoring</title>
 
-<!-- Leaflet Map -->
-<link rel="stylesheet"
-href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<!-- Preconnect ke server eksternal -->
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin>
+<link rel="preconnect" href="https://sigma-d48ff-default-rtdb.asia-southeast1.firebasedatabase.app">
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<!-- Leaflet CSS dimuat tanpa memblokir render -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+media="print" onload="this.media='all'">
 
-<!-- Firebase -->
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<!-- Script di-defer agar tidak memblokir render -->
+<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
 <style>
 * {
@@ -106,6 +111,7 @@ header p {
 
 #map {
     height: 400px;
+    background: #e2e8f0;
     width: 100%;
     border-radius: 12px;
     z-index: 1;
@@ -263,6 +269,7 @@ footer {
 </footer>
 
 <script>
+window.addEventListener("DOMContentLoaded", () => {
 
 // =====================================
 // FIREBASE CONFIGURATION
@@ -324,34 +331,28 @@ database.ref('.info/connected').on('value', snapshot => {
 // MONITORING JARAK DAN PERINGATAN
 // =====================================
 
-database.ref('/sigma').on('value', snapshot => {
+database.ref('/sigma/distance').on('value', snapshot => {
 
-    const data = snapshot.val();
+    const d = snapshot.val();
 
-    if (!data) return;
-
-    // Jarak
-    if (data.distance !== undefined &&
-        data.distance !== null) {
-
+    if (d !== null) {
         document.getElementById('distance').textContent =
-            Number(data.distance).toFixed(1);
-
+            Number(d).toFixed(1);
     }
 
-    // Status bahaya
+});
+
+database.ref('/sigma/warning').on('value', snapshot => {
+
+    const w = snapshot.val();
     const warning = document.getElementById('warning');
 
-    if (data.warning === true) {
-
+    if (w === true) {
         warning.textContent = "BAHAYA";
         warning.className = "status danger";
-
-    } else if (data.warning === false) {
-
+    } else if (w === false) {
         warning.textContent = "AMAN";
         warning.className = "status";
-
     }
 
 });
@@ -462,24 +463,17 @@ database.ref('/sigma/lokasi').on('value', snapshot => {
         "Lokasi berhasil diperbarui. Uptime ESP32: " +
         (data.uptime_s ?? "--") + " detik.";
 
+}, error => {
+
+    console.error("Firebase GPS Error:", error);
+
+    document.getElementById('gpsStatus').textContent =
+        "GAGAL MEMBACA GPS";
+
 });
 
 
-// =====================================
-// ERROR HANDLER
-// =====================================
-
-database.ref('/sigma/lokasi').on(
-    'value',
-    null,
-    error => {
-        console.error("Firebase GPS Error:", error);
-
-        document.getElementById('gpsStatus').textContent =
-            "GAGAL MEMBACA GPS";
-    }
-);
-
+});
 </script>
 
 </body>
