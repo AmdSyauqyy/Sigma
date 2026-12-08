@@ -1,480 +1,181 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Monitoring jarak dan lokasi GPS tongkat pintar SIGMA Care">
 <title>SIGMA Care - Monitoring</title>
-
-<!-- Preconnect ke server eksternal -->
-<link rel="preconnect" href="https://unpkg.com" crossorigin>
-<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin>
 <link rel="preconnect" href="https://sigma-d48ff-default-rtdb.asia-southeast1.firebasedatabase.app">
-
-<!-- Leaflet CSS dimuat tanpa memblokir render -->
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-media="print" onload="this.media='all'">
-
-<!-- Script di-defer agar tidak memblokir render -->
-<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: Arial, sans-serif;
-}
-
-body {
-    background: #f1f5f9;
-    color: #1e293b;
-}
-
-header {
-    background: #0f172a;
-    color: white;
-    padding: 20px;
-}
-
-header h1 {
-    font-size: 23px;
-}
-
-header p {
-    color: #cbd5e1;
-    margin-top: 5px;
-}
-
-.container {
-    max-width: 1100px;
-    margin: auto;
-    padding: 20px;
-}
-
-.status-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 15px;
-    margin-bottom: 20px;
-}
-
-.card {
-    background: white;
-    border-radius: 12px;
-    padding: 20px;
-    box-shadow: 0 2px 8px rgba(0,0,0,.06);
-}
-
-.card h3 {
-    font-size: 14px;
-    color: #64748b;
-    margin-bottom: 12px;
-}
-
-.value {
-    font-size: 30px;
-    font-weight: bold;
-}
-
-.unit {
-    font-size: 14px;
-    color: #64748b;
-}
-
-.status {
-    display: inline-block;
-    padding: 8px 14px;
-    border-radius: 20px;
-    font-weight: bold;
-    background: #dcfce7;
-    color: #166534;
-}
-
-.status.danger {
-    background: #fee2e2;
-    color: #991b1b;
-}
-
-.status.unknown {
-    background: #e2e8f0;
-    color: #475569;
-}
-
-.section-title {
-    margin-bottom: 15px;
-    font-size: 19px;
-}
-
-#map {
-    height: 400px;
-    background: #e2e8f0;
-    width: 100%;
-    border-radius: 12px;
-    z-index: 1;
-}
-
-.gps-info {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 12px;
-    margin-top: 15px;
-}
-
-.gps-item {
-    background: #f8fafc;
-    padding: 15px;
-    border-radius: 8px;
-}
-
-.gps-item small {
-    color: #64748b;
-    display: block;
-    margin-bottom: 8px;
-}
-
-.gps-item strong {
-    font-size: 16px;
-    overflow-wrap: anywhere;
-}
-
-.map-button {
-    display: inline-block;
-    background: #2563eb;
-    color: white;
-    padding: 11px 16px;
-    border-radius: 8px;
-    text-decoration: none;
-    margin-top: 15px;
-}
-
-.connection {
-    font-size: 13px;
-    margin-top: 12px;
-    color: #64748b;
-}
-
-footer {
-    text-align: center;
-    padding: 20px;
-    color: #64748b;
-    font-size: 13px;
-}
-
-@media(max-width: 600px) {
-    .container {
-        padding: 12px;
-    }
-
-    #map {
-        height: 320px;
-    }
-}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f1f5f9;color:#1e293b}
+header{background:#0f172a;color:#fff;padding:20px}
+header h1{font-size:23px}
+header p{color:#cbd5e1;margin-top:5px}
+.container{max-width:1100px;margin:auto;padding:20px}
+.status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;margin-bottom:20px}
+.card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.card h3{font-size:14px;color:#64748b;margin-bottom:12px}
+.value{font-size:30px;font-weight:bold}
+.unit{font-size:14px;color:#64748b}
+.status{display:inline-block;padding:8px 14px;border-radius:20px;font-weight:bold;background:#dcfce7;color:#166534}
+.status.danger{background:#fee2e2;color:#991b1b}
+.status.unknown{background:#e2e8f0;color:#475569}
+.section-title{margin-bottom:15px;font-size:19px}
+#map{height:400px;width:100%;border-radius:12px;z-index:1;background:#e2e8f0}
+.gps-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:15px}
+.gps-item{background:#f8fafc;padding:15px;border-radius:8px}
+.gps-item small{color:#64748b;display:block;margin-bottom:8px}
+.gps-item strong{font-size:16px;overflow-wrap:anywhere}
+.map-button{display:none;background:#2563eb;color:#fff;padding:11px 16px;border-radius:8px;text-decoration:none;margin-top:15px}
+.connection{font-size:13px;margin-top:12px;color:#64748b}
+footer{text-align:center;padding:20px;color:#64748b;font-size:13px}
+@media(max-width:600px){.container{padding:12px}#map{height:320px}}
 </style>
 </head>
-
 <body>
 
 <header>
-    <h1>SIGMA Care</h1>
-    <p>Smart Intelligent Guidance & Mobility Assistant</p>
+  <h1>SIGMA Care</h1>
+  <p>Smart Intelligent Guidance &amp; Mobility Assistant</p>
 </header>
 
 <div class="container">
+  <div class="status-grid">
+    <div class="card"><h3>Jarak Terukur</h3>
+      <div class="value"><span id="distance">--</span> <span class="unit">cm</span></div></div>
+    <div class="card"><h3>Status Peringatan</h3>
+      <span class="status unknown" id="warning">MENUNGGU DATA</span></div>
+    <div class="card"><h3>Status GPS</h3>
+      <span class="status unknown" id="gpsStatus">MENUNGGU GPS</span></div>
+  </div>
 
-    <!-- MONITORING SENSOR -->
-    <div class="status-grid">
-
-        <div class="card">
-            <h3>Jarak Terukur</h3>
-            <div class="value">
-                <span id="distance">--</span>
-                <span class="unit">cm</span>
-            </div>
-        </div>
-
-        <div class="card">
-            <h3>Status Peringatan</h3>
-            <div>
-                <span class="status unknown" id="warning">
-                    MENUNGGU DATA
-                </span>
-            </div>
-        </div>
-
-        <div class="card">
-            <h3>Status GPS</h3>
-            <div>
-                <span class="status unknown" id="gpsStatus">
-                    MENUNGGU GPS
-                </span>
-            </div>
-        </div>
-
+  <div class="card">
+    <h2 class="section-title">Lokasi GPS</h2>
+    <div id="map"></div>
+    <div class="gps-info">
+      <div class="gps-item"><small>Latitude</small><strong id="latitude">--</strong></div>
+      <div class="gps-item"><small>Longitude</small><strong id="longitude">--</strong></div>
+      <div class="gps-item"><small>Jumlah Satelit</small><strong id="satellite">--</strong></div>
+      <div class="gps-item"><small>Kecepatan</small><strong id="speed">-- km/h</strong></div>
     </div>
+    <a href="#" target="_blank" rel="noopener" class="map-button" id="googleMaps">Buka di Google Maps</a>
+    <p class="connection" id="gpsUpdated">Menunggu pembaruan lokasi GPS...</p>
+  </div>
 
-    <!-- GPS MAP -->
-    <div class="card">
-
-        <h2 class="section-title">Lokasi GPS</h2>
-
-        <div id="map"></div>
-
-        <div class="gps-info">
-
-            <div class="gps-item">
-                <small>Latitude</small>
-                <strong id="latitude">--</strong>
-            </div>
-
-            <div class="gps-item">
-                <small>Longitude</small>
-                <strong id="longitude">--</strong>
-            </div>
-
-            <div class="gps-item">
-                <small>Jumlah Satelit</small>
-                <strong id="satellite">--</strong>
-            </div>
-
-            <div class="gps-item">
-                <small>Kecepatan</small>
-                <strong id="speed">-- km/h</strong>
-            </div>
-
-        </div>
-
-        <a href="#" target="_blank" class="map-button"
-           id="googleMaps" style="display:none">
-            Buka di Google Maps
-        </a>
-
-        <p class="connection" id="gpsUpdated">
-            Menunggu pembaruan lokasi GPS...
-        </p>
-
-    </div>
-
-    <p class="connection" id="connection">
-        Menghubungkan ke Firebase...
-    </p>
-
+  <p class="connection" id="connection">Menghubungkan ke Firebase...</p>
 </div>
 
-<footer>
-    SIGMA Care Monitoring System
-</footer>
+<footer>SIGMA Care Monitoring System</footer>
 
 <script>
-window.addEventListener("DOMContentLoaded", () => {
-
-// =====================================
-// FIREBASE CONFIGURATION
-// =====================================
-
-const firebaseConfig = {
-    databaseURL:
-    "https://sigma-d48ff-default-rtdb.asia-southeast1.firebasedatabase.app"
-};
-
-firebase.initializeApp(firebaseConfig);
-
-const database = firebase.database();
-
-
-// =====================================
-// PETA LEAFLET
-// =====================================
-
-const map = L.map('map').setView(
-    [-7.460395, 110.213621],
-    15
-);
-
-L.tileLayer(
-    'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-    {
-        attribution: '&copy; OpenStreetMap'
-    }
-).addTo(map);
-
-let gpsMarker = null;
-
-let firstLocation = true;
-
-
-// =====================================
-// STATUS KONEKSI FIREBASE
-// =====================================
-
-database.ref('.info/connected').on('value', snapshot => {
-
-    const connected = snapshot.val();
-
-    const connection = document.getElementById('connection');
-
-    if (connected) {
-        connection.textContent = "Terhubung ke Firebase";
-        connection.style.color = "#16a34a";
-    } else {
-        connection.textContent = "Koneksi Firebase terputus";
-        connection.style.color = "#dc2626";
-    }
-
-});
-
-
-// =====================================
-// MONITORING JARAK DAN PERINGATAN
-// =====================================
-
-database.ref('/sigma/distance').on('value', snapshot => {
-
-    const d = snapshot.val();
-
-    if (d !== null) {
-        document.getElementById('distance').textContent =
-            Number(d).toFixed(1);
-    }
-
-});
-
-database.ref('/sigma/warning').on('value', snapshot => {
-
-    const w = snapshot.val();
-    const warning = document.getElementById('warning');
-
-    if (w === true) {
-        warning.textContent = "BAHAYA";
-        warning.className = "status danger";
-    } else if (w === false) {
-        warning.textContent = "AMAN";
-        warning.className = "status";
-    }
-
-});
-
-
-// =====================================
-// MONITORING GPS
-// =====================================
-
-database.ref('/sigma/lokasi').on('value', snapshot => {
-
-    const data = snapshot.val();
-
-    console.log("Data GPS Firebase:", data);
-
-    if (!data) {
-
-        document.getElementById('gpsStatus').textContent =
-            "DATA GPS KOSONG";
-
-        return;
-    }
-
-    const gpsStatus = document.getElementById('gpsStatus');
-
-    // Memeriksa GPS Fix
-    if (data.fix !== true) {
-
-        gpsStatus.textContent = "GPS BELUM FIX";
-        gpsStatus.className = "status unknown";
-
-        document.getElementById('gpsUpdated').textContent =
-            "GPS belum mendapatkan posisi yang valid.";
-
-        return;
-    }
-
-    const lat = Number(data.lat);
-    const lng = Number(data.lng);
-
-    // Validasi koordinat
-    if (!Number.isFinite(lat) ||
-        !Number.isFinite(lng) ||
-        lat < -90 || lat > 90 ||
-        lng < -180 || lng > 180) {
-
-        gpsStatus.textContent = "KOORDINAT TIDAK VALID";
-        gpsStatus.className = "status danger";
-
-        return;
-    }
-
-    // Status GPS
-    gpsStatus.textContent = "GPS AKTIF";
-    gpsStatus.className = "status";
-
-    // Latitude dan Longitude
-    document.getElementById('latitude').textContent =
-        lat.toFixed(6);
-
-    document.getElementById('longitude').textContent =
-        lng.toFixed(6);
-
-    // Jumlah satelit
-    document.getElementById('satellite').textContent =
-        data.sat ?? "--";
-
-    // Kecepatan
-    document.getElementById('speed').textContent =
-        Number(data.kecepatan ?? 0).toFixed(1) + " km/h";
-
-    // Marker peta
-    const posisi = [lat, lng];
-
-    if (gpsMarker === null) {
-
-        gpsMarker = L.marker(posisi).addTo(map);
-
-        gpsMarker.bindPopup(
-            "Lokasi SIGMA Care"
-        );
-
-    } else {
-
-        gpsMarker.setLatLng(posisi);
-    }
-
-    // Fokus peta pada lokasi GPS pertama
-    if (firstLocation) {
-
-        map.setView(posisi, 17);
-
-        firstLocation = false;
-    }
-
-    // Link Google Maps
-    const mapsLink =
-        "https://www.google.com/maps?q=" + lat + "," + lng;
-
-    const mapsButton =
-        document.getElementById('googleMaps');
-
-    mapsButton.href = mapsLink;
-    mapsButton.style.display = "inline-block";
-
-    // Waktu pembaruan
-    document.getElementById('gpsUpdated').textContent =
-        "Lokasi berhasil diperbarui. Uptime ESP32: " +
-        (data.uptime_s ?? "--") + " detik.";
-
-}, error => {
-
-    console.error("Firebase GPS Error:", error);
-
-    document.getElementById('gpsStatus').textContent =
-        "GAGAL MEMBACA GPS";
-
-});
-
-
-});
+const $ = id => document.getElementById(id);
+const DB = "https://sigma-d48ff-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+// ===== PETA (Leaflet dimuat hanya saat peta terlihat) =====
+let map = null, marker = null, firstLocation = true, lastPos = null, loadingMap = false;
+
+function loadMap() {
+  if (loadingMap) return;
+  loadingMap = true;
+  const css = document.createElement("link");
+  css.rel = "stylesheet";
+  css.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";
+  document.head.appendChild(css);
+  const js = document.createElement("script");
+  js.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
+  js.onload = () => {
+    map = L.map("map").setView([-7.460395, 110.213621], 15);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+      { attribution: "&copy; OpenStreetMap" }).addTo(map);
+    if (lastPos) updateMap(lastPos);
+  };
+  document.head.appendChild(js);
+}
+
+function updateMap(pos) {
+  lastPos = pos;
+  if (!map) return;
+  if (!marker) marker = L.marker(pos).addTo(map).bindPopup("Lokasi SIGMA Care");
+  else marker.setLatLng(pos);
+  if (firstLocation) { map.setView(pos, 17); firstLocation = false; }
+}
+
+if ("IntersectionObserver" in window) {
+  const io = new IntersectionObserver(e => {
+    if (e[0].isIntersecting) { io.disconnect(); loadMap(); }
+  }, { rootMargin: "200px" });
+  io.observe($("map"));
+} else {
+  window.addEventListener("load", loadMap);
+}
+
+// ===== RENDER =====
+function renderSensor(d) {
+  if (d.distance != null) $("distance").textContent = Number(d.distance).toFixed(1);
+  const w = $("warning");
+  if (d.warning === true) { w.textContent = "BAHAYA"; w.className = "status danger"; }
+  else if (d.warning === false) { w.textContent = "AMAN"; w.className = "status"; }
+}
+
+function renderGPS(g) {
+  const st = $("gpsStatus");
+  if (!g) { st.textContent = "DATA GPS KOSONG"; return; }
+  if (g.fix !== true) {
+    st.textContent = "GPS BELUM FIX"; st.className = "status unknown";
+    $("gpsUpdated").textContent = "GPS belum mendapatkan posisi yang valid.";
+    return;
+  }
+  const lat = Number(g.lat), lng = Number(g.lng);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) ||
+      lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+    st.textContent = "KOORDINAT TIDAK VALID"; st.className = "status danger";
+    return;
+  }
+  st.textContent = "GPS AKTIF"; st.className = "status";
+  $("latitude").textContent = lat.toFixed(6);
+  $("longitude").textContent = lng.toFixed(6);
+  $("satellite").textContent = g.sat ?? "--";
+  $("speed").textContent = Number(g.kecepatan ?? 0).toFixed(1) + " km/h";
+  updateMap([lat, lng]);
+  const a = $("googleMaps");
+  a.href = "https://www.google.com/maps?q=" + lat + "," + lng;
+  a.style.display = "inline-block";
+  $("gpsUpdated").textContent =
+    "Lokasi berhasil diperbarui. Uptime ESP32: " + (g.uptime_s ?? "--") + " detik.";
+}
+
+// ===== FIREBASE REST + STREAMING (tanpa SDK) =====
+let state = {};
+
+function setPath(path, val) {
+  const keys = path.split("/").filter(Boolean);
+  if (!keys.length) { state = val || {}; return; }
+  let o = state;
+  keys.slice(0, -1).forEach(k => { if (typeof o[k] !== "object" || o[k] === null) o[k] = {}; o = o[k]; });
+  const last = keys[keys.length - 1];
+  if (val === null) delete o[last]; else o[last] = val;
+}
+
+function connect() {
+  const es = new EventSource(DB + "/sigma.json");
+  const conn = $("connection");
+
+  es.onopen = () => { conn.textContent = "Terhubung ke Firebase"; conn.style.color = "#16a34a"; };
+  es.onerror = () => { conn.textContent = "Koneksi Firebase terputus"; conn.style.color = "#dc2626"; };
+
+  const handle = isPatch => e => {
+    const m = JSON.parse(e.data);
+    if (isPatch) Object.keys(m.data).forEach(k => setPath(m.path + "/" + k, m.data[k]));
+    else setPath(m.path, m.data);
+    renderSensor(state);
+    renderGPS(state.lokasi);
+  };
+  es.addEventListener("put", handle(false));
+  es.addEventListener("patch", handle(true));
+}
+
+connect();
 </script>
-
 </body>
 </html>
